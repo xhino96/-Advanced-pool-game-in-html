@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>8-ball pool by xhino96 </title>
+    <title>8 Ball Pool — xhino96</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -22,14 +22,19 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            overscroll-behavior: none;
+            touch-action: manipulation;
         }
 
         body {
             font-family: 'Inter', sans-serif;
             background: radial-gradient(circle at 50% 20%, #1c1917 0%, #0a0908 100%);
             color: #f5f5f4;
-            min-height: 100vh;
+            min-height: 100dvh;
             margin: 0;
             overflow-x: hidden;
             display: flex;
@@ -49,7 +54,7 @@
                 inset 0 -3px 8px rgba(0, 0, 0, 0.6),
                 0 0 0 2px #1a0d05,
                 0 0 0 4px rgba(212, 175, 55, 0.3);
-            border-radius: 24px;
+            border-radius: 22px;
             position: relative;
         }
 
@@ -62,6 +67,7 @@
             overflow: hidden;
             box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85);
             background: var(--felt-edge);
+            touch-action: none;
         }
 
         canvas {
@@ -69,17 +75,20 @@
             width: 100%;
             height: 100%;
             cursor: crosshair;
+            touch-action: none;
         }
 
         /* Spin Widget */
         .spin-pad {
             position: relative;
-            width: 84px;
-            height: 84px;
+            width: 78px;
+            height: 78px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e5e5e5 65%, #a3a3a3 100%);
             box-shadow: inset -4px -4px 10px rgba(0,0,0,0.35), 0 4px 12px rgba(0,0,0,0.5);
             cursor: pointer;
+            touch-action: none;
+            flex-shrink: 0;
         }
 
         .spin-crosshair {
@@ -99,8 +108,8 @@
 
         .spin-dot {
             position: absolute;
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             border-radius: 50%;
             background: #dc2626;
             border: 2px solid #fff;
@@ -111,11 +120,12 @@
             left: 50%;
         }
 
-        /* Power Bar Gradient */
+        /* Power Bar & Touch Slider */
         .power-track {
-            background: rgba(0, 0, 0, 0.6);
-            box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
-            border: 1px solid rgba(212, 175, 55, 0.3);
+            background: rgba(0, 0, 0, 0.65);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.85);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            touch-action: none;
         }
 
         .power-fill {
@@ -148,19 +158,22 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.6);
             transition: transform 0.1s, filter 0.15s;
         }
-        .btn-gold:hover { filter: brightness(1.1); }
-        .btn-gold:active { transform: scale(0.96); }
+        .btn-gold:hover:not(:disabled) { filter: brightness(1.08); }
+        .btn-gold:active:not(:disabled) { transform: scale(0.96); }
+        .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .btn-dark {
-            background: rgba(28, 25, 23, 0.85);
+            background: rgba(28, 25, 23, 0.9);
             border: 1px solid rgba(212, 175, 55, 0.35);
             color: #f3e5ab;
             transition: all 0.15s;
         }
-        .btn-dark:hover {
-            background: rgba(41, 37, 36, 0.95);
+        .btn-dark:hover:not(:disabled) {
+            background: rgba(41, 37, 36, 0.98);
             border-color: rgba(212, 175, 55, 0.7);
         }
+        .btn-dark:active:not(:disabled) { transform: scale(0.96); }
+        .btn-dark:disabled { opacity: 0.45; cursor: not-allowed; }
 
         /* Animations */
         @keyframes pulse-border {
@@ -178,7 +191,14 @@
             to { opacity: 1; transform: translate(-50%, 0); }
         }
         .banner-anim {
-            animation: slide-down 0.3s ease-out forwards;
+            animation: slide-down 0.25s ease-out forwards;
+        }
+
+        /* Landscape mobile compaction */
+        @media (max-height: 520px) and (orientation: landscape) {
+            header { margin-bottom: 0.25rem !important; }
+            footer { padding: 0.4rem !important; margin-top: 0.25rem !important; }
+            .spin-pad { width: 58px; height: 58px; }
         }
     </style>
 </head>
@@ -187,82 +207,86 @@
     <!-- Top Header & Player Scoreboard -->
     <header class="w-full max-w-6xl flex flex-col gap-2 mb-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-700 flex items-center justify-center shadow-lg border border-amber-200/50">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-700 flex items-center justify-center shadow-lg border border-amber-200/50 shrink-0">
                     <span class="font-display font-bold text-stone-950 text-lg">8</span>
                 </div>
                 <div>
-                    <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider text-amber-200 leading-none">Grand Casino 8-Ball</h1>
-                    <p class="text-[11px] text-stone-400 tracking-wide uppercase">Professional Billiards Engine</p>
+                    <h1 class="font-display text-base sm:text-xl font-bold tracking-wider text-amber-200 leading-none">8-ball billiards by xhino96</h1>
+                    <p class="text-[10px] sm:text-[11px] text-stone-400 tracking-wide uppercase">Touch Billiards Engine</p>
                 </div>
             </div>
 
             <!-- Controls Bar -->
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <div class="flex rounded-lg overflow-hidden border border-amber-500/30 bg-stone-900/90 p-0.5 text-xs font-semibold">
-                    <button id="modePvp" class="px-3 py-1.5 rounded-md bg-amber-500 text-stone-950 transition">PvP Hotseat</button>
-                    <button id="modeAi" class="px-3 py-1.5 rounded-md text-amber-200/80 hover:text-amber-100 transition">vs AI</button>
+                    <button id="modePvp" class="px-2.5 sm:px-3 py-1.5 rounded-md bg-amber-500 text-stone-950 transition">PvP</button>
+                    <button id="modeAi" class="px-2.5 sm:px-3 py-1.5 rounded-md text-amber-200/80 hover:text-amber-100 transition">vs AI</button>
                 </div>
-                <button id="btnSound" class="btn-dark px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5" title="Toggle Sound">
+                <button id="btnSound" class="btn-dark px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5" title="Toggle Sound">
                     <span id="soundIcon">🔊</span> <span class="hidden sm:inline">SFX</span>
                 </button>
-                <button id="btnRestart" class="btn-gold px-3.5 py-1.5 rounded-lg text-xs uppercase tracking-wider">New Rack</button>
+                <button id="btnRestart" class="btn-gold px-3 py-1.5 rounded-lg text-xs uppercase tracking-wider">New Rack</button>
             </div>
         </div>
 
         <!-- Players Status Panel -->
-        <div class="grid grid-cols-2 gap-2 sm:gap-4 mt-1">
+        <div class="grid grid-cols-2 gap-2 sm:gap-4 mt-0.5">
             <!-- Player 1 -->
-            <div id="p1Card" class="rounded-xl border border-stone-700/70 bg-stone-900/75 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 transition-all">
+            <div id="p1Card" class="rounded-xl border border-stone-700/70 bg-stone-900/75 px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-all">
                 <div class="flex items-center gap-2">
-                    <span id="p1Dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                    <div>
-                        <div class="text-xs sm:text-sm font-bold text-stone-100 flex items-center gap-2">
-                            Player 1
-                            <span id="p1Group" class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-amber-300 border border-amber-500/25 uppercase tracking-wider">Open</span>
-                        </div>
+                    <span id="p1Dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                    <div class="text-xs sm:text-sm font-bold text-stone-100 flex items-center gap-1.5 flex-wrap">
+                        <span>Player 1</span>
+                        <span id="p1Group" class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-amber-300 border border-amber-500/25 uppercase tracking-wider">Open</span>
                     </div>
                 </div>
-                <div id="p1Rack" class="flex items-center gap-1 flex-wrap min-h-[20px]">
-                    <span class="text-[10px] text-stone-500 italic">No balls pocketed</span>
+                <div id="p1Rack" class="flex items-center gap-1 flex-wrap min-h-[18px]">
+                    <span class="text-[10px] text-stone-500 italic">Open table</span>
                 </div>
             </div>
 
             <!-- Player 2 / AI -->
-            <div id="p2Card" class="rounded-xl border border-stone-700/70 bg-stone-900/75 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 transition-all">
+            <div id="p2Card" class="rounded-xl border border-stone-700/70 bg-stone-900/75 px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-all">
                 <div class="flex items-center gap-2">
-                    <span id="p2Dot" class="w-2.5 h-2.5 rounded-full bg-stone-600"></span>
-                    <div>
-                        <div class="text-xs sm:text-sm font-bold text-stone-100 flex items-center gap-2">
-                            <span id="p2Name">Player 2</span>
-                            <span id="p2Group" class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-amber-300 border border-amber-500/25 uppercase tracking-wider">Open</span>
-                        </div>
+                    <span id="p2Dot" class="w-2.5 h-2.5 rounded-full bg-stone-600 shrink-0"></span>
+                    <div class="text-xs sm:text-sm font-bold text-stone-100 flex items-center gap-1.5 flex-wrap">
+                        <span id="p2Name">Player 2</span>
+                        <span id="p2Group" class="text-[10px] px-1.5 py-0.5 rounded bg-stone-800 text-amber-300 border border-amber-500/25 uppercase tracking-wider">Open</span>
                     </div>
                 </div>
-                <div id="p2Rack" class="flex items-center gap-1 flex-wrap min-h-[20px]">
-                    <span class="text-[10px] text-stone-500 italic">No balls pocketed</span>
+                <div id="p2Rack" class="flex items-center gap-1 flex-wrap min-h-[18px]">
+                    <span class="text-[10px] text-stone-500 italic">Open table</span>
                 </div>
             </div>
         </div>
     </header>
 
     <!-- Main Pool Table Area -->
-    <main class="w-full max-w-6xl flex-1 flex items-center justify-center relative my-1">
+    <main class="w-full max-w-6xl flex-1 flex items-center justify-center relative my-0.5">
         <!-- Floating Notification / Foul Banner -->
         <div id="statusBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-stone-950/90 border border-amber-400/70 text-amber-200 text-xs sm:text-sm font-semibold shadow-2xl whitespace-nowrap banner-anim pointer-events-none">
             Foul! Ball in Hand
         </div>
 
         <!-- Wooden Table Frame -->
-        <div class="table-frame w-full p-2.5 sm:p-4 lg:p-5">
+        <div class="table-frame w-full p-2 sm:p-4 lg:p-5">
             <!-- Decorative Brass Corner Accents -->
-            <div class="absolute top-1.5 left-1.5 w-3 h-3 rounded-full bg-amber-300/80 shadow"></div>
-            <div class="absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-amber-300/80 shadow"></div>
-            <div class="absolute bottom-1.5 left-1.5 w-3 h-3 rounded-full bg-amber-300/80 shadow"></div>
-            <div class="absolute bottom-1.5 right-1.5 w-3 h-3 rounded-full bg-amber-300/80 shadow"></div>
+            <div class="hidden sm:block absolute top-1.5 left-1.5 w-3 h-3 rounded-full bg-amber-300/80 shadow"></div>
+            <div class="hidden sm:block absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-amber-300/80 shadow"></div>
+            <div class="hidden sm:block absolute bottom-1.5 left-1.5 w-3 h-3 rounded-full bg-amber-300/80 shadow"></div>
+            <div class="hidden sm:block absolute bottom-1.5 right-1.5 w-3 h-3 rounded-full bg-amber-300/80 shadow"></div>
 
             <div class="canvas-container" id="canvasWrapper">
                 <canvas id="poolCanvas"></canvas>
+
+                <!-- Mobile Ball-in-Hand Floating Confirm Bar -->
+                <div id="ballInHandBar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-stone-950/90 border border-amber-400/70 rounded-full px-3 py-1.5 shadow-2xl">
+                    <span id="bihValidityText" class="text-[11px] font-semibold text-emerald-400 whitespace-nowrap">Valid Spot</span>
+                    <button id="btnConfirmCueBall" class="btn-gold px-3 py-1 rounded-full text-[11px] uppercase tracking-wider whitespace-nowrap">
+                        Place Cue Ball
+                    </button>
+                </div>
 
                 <!-- Game Over Modal Overlay -->
                 <div id="gameOverModal" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
@@ -277,57 +301,103 @@
         </div>
     </main>
 
-    <!-- Bottom Interactive Controls: Spin Selector, Power Meter & Hints -->
-    <footer class="w-full max-w-6xl mt-2 flex flex-col sm:flex-row items-center justify-between gap-3 bg-stone-900/80 border border-stone-800 rounded-2xl p-3">
-        <!-- Cue Ball Spin / English Widget -->
-        <div class="flex items-center gap-3">
-            <div class="spin-pad" id="spinPad" title="Click or drag to set Cue Ball Spin (English)">
-                <div class="spin-crosshair"></div>
-                <div class="spin-crosshair vertical"></div>
-                <div class="spin-dot" id="spinDot"></div>
+    <!-- Bottom Interactive Controls: Spin Selector, Touch Aim/Power & Quick Actions -->
+    <footer class="w-full max-w-6xl mt-2 flex flex-col gap-2.5 bg-stone-900/85 border border-stone-800 rounded-2xl p-2.5 sm:p-3">
+        <!-- Top Row: Spin + Power Meter + Shoot -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <!-- Cue Ball Spin / English Widget -->
+            <div class="flex items-center justify-between sm:justify-start gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="spin-pad" id="spinPad" title="Drag to set Cue Ball Spin (English)">
+                        <div class="spin-crosshair"></div>
+                        <div class="spin-crosshair vertical"></div>
+                        <div class="spin-dot" id="spinDot"></div>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-xs font-bold text-amber-200 uppercase tracking-wider">Cue Spin</div>
+                        <div id="spinLabel" class="text-[11px] text-stone-400">Center (No Spin)</div>
+                        <button id="btnResetSpin" class="mt-1 text-[10px] px-2.5 py-1 rounded-md bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700 transition">Reset Spin</button>
+                    </div>
+                </div>
+
+                <!-- Turn Badge on mobile -->
+                <div class="flex sm:hidden flex-col items-end">
+                    <span class="text-[10px] text-stone-500 uppercase tracking-widest">Status</span>
+                    <span id="phaseBadgeMobile" class="text-xs font-bold text-emerald-400">Break Shot</span>
+                </div>
             </div>
-            <div class="text-left">
-                <div class="text-xs font-bold text-amber-200 uppercase tracking-wider">Cue Spin / English</div>
-                <div id="spinLabel" class="text-[11px] text-stone-400">Center (No Spin)</div>
-                <button id="btnResetSpin" class="mt-1 text-[10px] px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700 transition">Reset Spin</button>
+
+            <!-- Shot Power Bar + Always-Accessible Shoot Button -->
+            <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-xs font-semibold">
+                    <div class="flex items-center gap-2">
+                        <span class="text-amber-200 uppercase tracking-wider">Shot Power</span>
+                        <span id="aimLockBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/50 font-bold tracking-wider">🔒 AIM LOCKED</span>
+                    </div>
+                    <span id="powerValue" class="text-stone-300 tabular-nums">0%</span>
+                </div>
+                <div class="relative flex items-center gap-2">
+                    <div id="powerTrack" class="power-track flex-1 h-7 sm:h-6 rounded-full overflow-hidden p-0.5 relative">
+                        <div id="powerFill" class="power-fill h-full rounded-full pointer-events-none" style="width: 0%;"></div>
+                        <input id="powerSlider" type="range" min="0" max="100" value="0" aria-label="Shot Power Slider"
+                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer touch-none">
+                    </div>
+                    <button id="btnShootSlider" disabled class="btn-gold px-4 py-1.5 sm:py-1 rounded-xl text-xs uppercase tracking-wider shrink-0">
+                        Shoot
+                    </button>
+                    <button id="btnCancelShot" disabled class="btn-dark px-3 py-1.5 sm:py-1 rounded-xl text-xs uppercase tracking-wider shrink-0">
+                        Cancel
+                    </button>
+                </div>
+                <div id="hintText" class="text-[11px] text-stone-400 text-center sm:text-left">
+                    Drag on table to aim. Use Pull-Back or Power Slider + Shoot.
+                </div>
+            </div>
+
+            <!-- Turn / Phase Badge (Desktop) -->
+            <div class="hidden sm:flex flex-col items-end min-w-[130px]">
+                <span class="text-[10px] text-stone-500 uppercase tracking-widest">Match Status</span>
+                <span id="phaseBadge" class="text-xs font-bold text-emerald-400 mt-0.5">Break Shot</span>
+                <span id="aiThinking" class="hidden text-[11px] text-amber-300 animate-pulse mt-0.5">AI Calculating...</span>
             </div>
         </div>
 
-        <!-- Shot Power Bar -->
-        <div class="w-full sm:w-1/2 flex flex-col gap-1.5">
-            <div class="flex items-center justify-between text-xs font-semibold">
-                <div class="flex items-center gap-2">
-                    <span class="text-amber-200 uppercase tracking-wider">Shot Power</span>
-                    <span id="aimLockBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/50 font-bold tracking-wider">🔒 AIM LOCKED</span>
+        <!-- Bottom Row: Mobile Touch Control Strip (Aim Mode, Fine Nudges, Quick Presets) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-800/90">
+            <!-- Touch Aim Mode Toggle -->
+            <div class="flex items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-wider text-stone-400 mr-0.5">Touch Mode:</span>
+                <div class="flex rounded-lg overflow-hidden border border-amber-500/30 bg-stone-950 p-0.5 text-[11px] font-semibold">
+                    <button id="aimModeFree" class="px-2.5 py-1 rounded-md bg-amber-500 text-stone-950 transition" title="Drag anywhere on table to point cue; use power slider or pull-back">Free Aim</button>
+                    <button id="aimModePull" class="px-2.5 py-1 rounded-md text-amber-200/80 hover:text-amber-100 transition" title="Press & pull back from cue ball to lock angle & charge power">Pull-Back</button>
                 </div>
-                <span id="powerValue" class="text-stone-300 tabular-nums">0%</span>
             </div>
-            <div class="relative flex items-center gap-2">
-                <div class="power-track flex-1 h-4 rounded-full overflow-hidden p-0.5 relative">
-                    <div id="powerFill" class="power-fill h-full rounded-full pointer-events-none" style="width: 0%;"></div>
-                    <input id="powerSlider" type="range" min="0" max="100" value="0" aria-label="Shot Power Slider"
-                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                </div>
-                <button id="btnShootSlider" class="hidden btn-gold px-2.5 py-1 rounded-lg text-[10px] uppercase tracking-wider shrink-0">Shoot</button>
-            </div>
-            <div id="hintText" class="text-[11px] text-stone-400 text-center sm:text-left">
-                Move to aim. Press &amp; pull back (or use power bar) with aim locked. Release to shoot.
-            </div>
-        </div>
 
-        <!-- Turn / Phase Badge -->
-        <div class="hidden md:flex flex-col items-end min-w-[130px]">
-            <span class="text-[10px] text-stone-500 uppercase tracking-widest">Match Status</span>
-            <span id="phaseBadge" class="text-xs font-bold text-emerald-400 mt-0.5">Break Shot</span>
-            <span id="aiThinking" class="hidden text-[11px] text-amber-300 animate-pulse mt-0.5">AI Calculating...</span>
+            <!-- Fine Aim Nudges -->
+            <div class="flex items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-wider text-stone-400 hidden xs:inline">Fine Aim:</span>
+                <button id="nudgeLeftFast" class="btn-dark px-2.5 py-1.5 rounded-lg text-xs font-bold" title="Aim -1.5°">«</button>
+                <button id="nudgeLeftFine" class="btn-dark px-2.5 py-1.5 rounded-lg text-xs font-bold" title="Aim -0.3°">‹</button>
+                <button id="nudgeRightFine" class="btn-dark px-2.5 py-1.5 rounded-lg text-xs font-bold" title="Aim +0.3°">›</button>
+                <button id="nudgeRightFast" class="btn-dark px-2.5 py-1.5 rounded-lg text-xs font-bold" title="Aim +1.5°">»</button>
+            </div>
+
+            <!-- Quick Power Presets -->
+            <div class="flex items-center gap-1">
+                <button data-power="0.25" class="power-preset btn-dark px-2 py-1 rounded-lg text-[10px] font-semibold">25%</button>
+                <button data-power="0.5" class="power-preset btn-dark px-2 py-1 rounded-lg text-[10px] font-semibold">50%</button>
+                <button data-power="0.75" class="power-preset btn-dark px-2 py-1 rounded-lg text-[10px] font-semibold">75%</button>
+                <button data-power="1" class="power-preset btn-dark px-2 py-1 rounded-lg text-[10px] font-semibold">MAX</button>
+            </div>
         </div>
     </footer>
 
     <script>
         /**
-         * Grand Casino 8-Ball Billiards
+         * Grand Casino 8-Ball Billiards — Mobile Touch Edition
          * Single-file HTML5 Canvas 2D rigid-body physics engine with spin/english,
-         * ghost-ball predictive aiming, full 8-ball rules, AI opponent, and Web Audio API SFX.
+         * ghost-ball predictive aiming, pointer-captured touch controls, full 8-ball rules,
+         * AI opponent, and Web Audio API SFX.
          */
 
         // ============================================================
@@ -379,7 +449,6 @@
                     const now = c.currentTime;
                     const vol = Math.min(0.4, intensity * 0.35);
 
-                    // Crisp high-frequency click
                     const osc = c.createOscillator();
                     const gain = c.createGain();
                     osc.type = 'sine';
@@ -392,7 +461,6 @@
                     osc.start(now);
                     osc.stop(now + 0.05);
 
-                    // Secondary woody body resonance
                     const osc2 = c.createOscillator();
                     const gain2 = c.createGain();
                     osc2.type = 'triangle';
@@ -461,35 +529,22 @@
         // ============================================================
         const LOGICAL_W = 1000;
         const LOGICAL_H = 500;
-        const CUSHION = 38;           // Rail thickness inside logical table
-        const BALL_R = 12.5;          // Standard ball radius
-        const POCKET_R = 23.5;        // Pocket capture radius
-        const FRICTION = 0.988;       // Rolling deceleration per sub-step/frame
-        const STOP_SPEED = 0.09;      // Velocity threshold to stop
-        const CUSHION_REST = 0.78;    // Cushion bounce restitution
-        const BALL_REST = 0.96;       // Ball-to-ball collision restitution
-        const MAX_POWER_SPEED = 24;   // Max cue strike speed
+        const CUSHION = 38;
+        const BALL_R = 12.5;
+        const POCKET_R = 23.5;
+        const FRICTION = 0.988;
+        const STOP_SPEED = 0.09;
+        const CUSHION_REST = 0.78;
+        const BALL_REST = 0.96;
+        const MAX_POWER_SPEED = 24;
 
         const BALL_COLORS = {
-            0: '#f8fafc', // Cue ball
-            1: '#facc15', // Yellow
-            2: '#2563eb', // Blue
-            3: '#dc2626', // Red
-            4: '#7c3aed', // Purple
-            5: '#ea580c', // Orange
-            6: '#16a34a', // Green
-            7: '#881337', // Maroon
-            8: '#111827', // Black 8-ball
-            9: '#facc15',
-            10: '#2563eb',
-            11: '#dc2626',
-            12: '#7c3aed',
-            13: '#ea580c',
-            14: '#16a34a',
-            15: '#881337'
+            0: '#f8fafc', 1: '#facc15', 2: '#2563eb', 3: '#dc2626',
+            4: '#7c3aed', 5: '#ea580c', 6: '#16a34a', 7: '#881337',
+            8: '#111827', 9: '#facc15', 10: '#2563eb', 11: '#dc2626',
+            12: '#7c3aed', 13: '#ea580c', 14: '#16a34a', 15: '#881337'
         };
 
-        // 6 Pocket positions
         const POCKETS = [
             { x: CUSHION - 2, y: CUSHION - 2 },
             { x: LOGICAL_W / 2, y: CUSHION - 6 },
@@ -506,7 +561,6 @@
         const ctx = canvas.getContext('2d');
         const wrapper = document.getElementById('canvasWrapper');
 
-        // UI refs
         const p1Card = document.getElementById('p1Card');
         const p2Card = document.getElementById('p2Card');
         const p1Dot = document.getElementById('p1Dot');
@@ -518,16 +572,21 @@
         const p2RackEl = document.getElementById('p2Rack');
         const statusBanner = document.getElementById('statusBanner');
         const phaseBadge = document.getElementById('phaseBadge');
+        const phaseBadgeMobile = document.getElementById('phaseBadgeMobile');
         const aiThinkingEl = document.getElementById('aiThinking');
         const powerFill = document.getElementById('powerFill');
         const powerValue = document.getElementById('powerValue');
         const powerSlider = document.getElementById('powerSlider');
         const btnShootSlider = document.getElementById('btnShootSlider');
+        const btnCancelShot = document.getElementById('btnCancelShot');
         const aimLockBadge = document.getElementById('aimLockBadge');
         const hintText = document.getElementById('hintText');
         const spinPad = document.getElementById('spinPad');
         const spinDot = document.getElementById('spinDot');
         const spinLabel = document.getElementById('spinLabel');
+        const ballInHandBar = document.getElementById('ballInHandBar');
+        const bihValidityText = document.getElementById('bihValidityText');
+        const btnConfirmCueBall = document.getElementById('btnConfirmCueBall');
         const gameOverModal = document.getElementById('gameOverModal');
         const winnerTitle = document.getElementById('winnerTitle');
         const winnerReason = document.getElementById('winnerReason');
@@ -543,18 +602,19 @@
         // ============================================================
         // 4. GAME STATE
         // ============================================================
-        let gameMode = 'pvp'; // 'pvp' or 'ai'
+        let gameMode = 'pvp'; // 'pvp' | 'ai'
+        let touchAimMode = 'free'; // 'free' | 'pull'
         let balls = [];
         let cueBall = null;
-        let currentPlayer = 1; // 1 or 2
-        let playerGroups = { 1: null, 2: null }; // 'solid' | 'stripe' | null
+        let currentPlayer = 1;
+        let playerGroups = { 1: null, 2: null };
         let isBreakShot = true;
         let ballInHand = false;
+        let cueBallValidSpot = true;
         let gameOver = false;
         let isMoving = false;
         let aiActive = false;
 
-        // Turn tracking for rules
         let turnState = {
             firstHitId: null,
             pocketedIds: [],
@@ -562,33 +622,35 @@
             cuePocketed: false
         };
 
-        // Cue aiming & power state
+        // Cue aiming & power state (unified mouse + touch)
+        let activePointerId = null;
+        let activePointerType = 'mouse';
+        let pointerDownPos = null;
+        let pointerMovedDist = 0;
+        let isDraggingCueBall = false;
         let isAiming = false;
         let isAimLocked = false;
         let lockedAimAngle = 0;
         let dragStart = null;
-        let aimAngle = 0;        // Radians direction cue ball will travel
-        let shotPower = 0;       // 0 to 1
+        let aimAngle = 0;
+        let shotPower = 0;
         let pointerPos = { x: 0, y: 0 };
+        let isTouchPointer = false;
 
         // Spin / English (-1 to 1)
-        let spin = { x: 0, y: 0 }; // x: left/right english, y: topspin (-1) / backspin (+1)
+        let spin = { x: 0, y: 0 };
+        let spinPointerId = null;
 
-        // Banner timeout
         let bannerTimer = null;
 
         function showBanner(msg, isFoul = false, duration = 2800) {
             statusBanner.textContent = msg;
             statusBanner.classList.remove('hidden');
-            if (isFoul) {
-                statusBanner.className = 'absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-red-950/95 border border-red-400 text-red-200 text-xs sm:text-sm font-bold shadow-2xl whitespace-nowrap banner-anim pointer-events-none';
-            } else {
-                statusBanner.className = 'absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-stone-950/90 border border-amber-400/70 text-amber-200 text-xs sm:text-sm font-semibold shadow-2xl whitespace-nowrap banner-anim pointer-events-none';
-            }
+            statusBanner.className = isFoul
+                ? 'absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-red-950/95 border border-red-400 text-red-200 text-xs sm:text-sm font-bold shadow-2xl whitespace-nowrap banner-anim pointer-events-none'
+                : 'absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-stone-950/90 border border-amber-400/70 text-amber-200 text-xs sm:text-sm font-semibold shadow-2xl whitespace-nowrap banner-anim pointer-events-none';
             if (bannerTimer) clearTimeout(bannerTimer);
-            bannerTimer = setTimeout(() => {
-                statusBanner.classList.add('hidden');
-            }, duration);
+            bannerTimer = setTimeout(() => statusBanner.classList.add('hidden'), duration);
         }
 
         // ============================================================
@@ -608,8 +670,8 @@
                 y,
                 vx: 0,
                 vy: 0,
-                spinX: 0, // Sidespin (english)
-                spinY: 0, // Top/backspin (follow/draw)
+                spinX: 0,
+                spinY: 0,
                 pocketed: false,
                 group: getBallGroup(id),
                 color: BALL_COLORS[id]
@@ -622,12 +684,16 @@
             playerGroups = { 1: null, 2: null };
             isBreakShot = true;
             ballInHand = false;
+            cueBallValidSpot = true;
             gameOver = false;
             isMoving = false;
             aiActive = false;
+            activePointerId = null;
+            isDraggingCueBall = false;
             isAiming = false;
             isAimLocked = false;
             lockedAimAngle = 0;
+            dragStart = null;
             shotPower = 0;
             updatePowerUI(0);
             updateAimLockUI(false);
@@ -635,18 +701,14 @@
             gameOverModal.classList.add('hidden');
             aiThinkingEl.classList.add('hidden');
 
-            // Cue ball on head string
             cueBall = createBall(0, LOGICAL_W * 0.25, LOGICAL_H / 2);
             balls.push(cueBall);
 
-            // Standard 8-ball triangle rack layout
             const startX = LOGICAL_W * 0.72;
             const startY = LOGICAL_H / 2;
             const rowGap = BALL_R * Math.sqrt(3) + 0.6;
             const colGap = BALL_R * 2 + 0.6;
 
-            // Ordered IDs with 8-ball in the center (row 2, col 1)
-            // Opposite corners are solid (1) and stripe (15)
             const rackOrder = [
                 1,
                 9, 2,
@@ -673,12 +735,8 @@
         // ============================================================
         // 6. SPIN / ENGLISH WIDGET
         // ============================================================
-        let isDraggingSpin = false;
-
-        function setSpinFromEvent(e) {
+        function setSpinFromPointer(clientX, clientY) {
             const rect = spinPad.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
             let dx = (clientX - (rect.left + rect.width / 2)) / (rect.width * 0.4);
             let dy = (clientY - (rect.top + rect.height / 2)) / (rect.height * 0.4);
             const dist = Math.hypot(dx, dy);
@@ -691,7 +749,6 @@
             spinDot.style.left = `${50 + dx * 40}%`;
             spinDot.style.top = `${50 + dy * 40}%`;
 
-            // Label description
             const parts = [];
             if (dy < -0.25) parts.push('Topspin');
             else if (dy > 0.25) parts.push('Backspin');
@@ -709,27 +766,35 @@
         }
 
         spinPad.addEventListener('pointerdown', (e) => {
-            isDraggingSpin = true;
-            setSpinFromEvent(e);
+            spinPointerId = e.pointerId;
+            if (typeof spinPad.setPointerCapture === 'function') {
+                try { spinPad.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            setSpinFromPointer(e.clientX, e.clientY);
         });
-        window.addEventListener('pointermove', (e) => {
-            if (isDraggingSpin) setSpinFromEvent(e);
+        spinPad.addEventListener('pointermove', (e) => {
+            if (e.pointerId !== spinPointerId) return;
+            setSpinFromPointer(e.clientX, e.clientY);
         });
-        window.addEventListener('pointerup', () => {
-            isDraggingSpin = false;
-        });
+        const releaseSpinPointer = (e) => {
+            if (e.pointerId !== spinPointerId) return;
+            spinPointerId = null;
+            if (typeof spinPad.releasePointerCapture === 'function') {
+                try { spinPad.releasePointerCapture(e.pointerId); } catch (_) {}
+            }
+        };
+        spinPad.addEventListener('pointerup', releaseSpinPointer);
+        spinPad.addEventListener('pointercancel', releaseSpinPointer);
         document.getElementById('btnResetSpin').addEventListener('click', resetSpin);
 
         // ============================================================
-        // 7. INPUT HANDLING (AIM, PULL-BACK POWER & BALL-IN-HAND)
+        // 7. INPUT HANDLING (Unified Mouse Hover/Drag-Pull + Touch)
         // ============================================================
         function getLogicalPointer(e) {
             const rect = canvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
             return {
-                x: ((clientX - rect.left) / rect.width) * LOGICAL_W,
-                y: ((clientY - rect.top) / rect.height) * LOGICAL_H
+                x: ((e.clientX - rect.left) / rect.width) * LOGICAL_W,
+                y: ((e.clientY - rect.top) / rect.height) * LOGICAL_H
             };
         }
 
@@ -746,15 +811,114 @@
             return true;
         }
 
+        function updateBallInHandSpot(p) {
+            const minX = CUSHION + BALL_R + 1;
+            const maxX = isBreakShot ? LOGICAL_W * 0.27 : LOGICAL_W - CUSHION - BALL_R - 1;
+            const minY = CUSHION + BALL_R + 1;
+            const maxY = LOGICAL_H - CUSHION - BALL_R - 1;
+            cueBall.x = Math.max(minX, Math.min(maxX, p.x));
+            cueBall.y = Math.max(minY, Math.min(maxY, p.y));
+            cueBallValidSpot = isValidBallInHandPos(cueBall.x, cueBall.y);
+            bihValidityText.textContent = cueBallValidSpot ? 'Valid Spot' : 'Overlapping / Out';
+            bihValidityText.className = cueBallValidSpot
+                ? 'text-[11px] font-semibold text-emerald-400 whitespace-nowrap'
+                : 'text-[11px] font-semibold text-red-400 whitespace-nowrap';
+            btnConfirmCueBall.disabled = !cueBallValidSpot;
+        }
+
         canvas.addEventListener('pointerdown', (e) => {
             if (gameOver || isMoving || aiActive) return;
+            if (activePointerId !== null) return;
+
+            activePointerId = e.pointerId;
+            activePointerType = e.pointerType || 'mouse';
+            isTouchPointer = activePointerType === 'touch' || activePointerType === 'pen';
+            if (typeof canvas.setPointerCapture === 'function') {
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+
+            const p = getLogicalPointer(e);
+            pointerPos = p;
+            pointerDownPos = { ...p };
+            pointerMovedDist = 0;
+
+            if (ballInHand) {
+                isDraggingCueBall = true;
+                updateBallInHandSpot(p);
+                return;
+            }
+
+            // Preserve original mouse & touch drag-to-aim + pull-back power workflow
+            isAiming = true;
+            isAimLocked = true;
+            lockedAimAngle = aimAngle;
+            dragStart = p;
+            shotPower = 0;
+            updatePowerUI(0);
+            updateAimLockUI(true);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (gameOver || aiActive) return;
             const p = getLogicalPointer(e);
             pointerPos = p;
 
-            if (ballInHand) {
-                if (isValidBallInHandPos(p.x, p.y)) {
-                    cueBall.x = p.x;
-                    cueBall.y = p.y;
+            // Uncaptured hover aiming for mouse (when not locked or moving)
+            if (activePointerId === null) {
+                if (!cueBall) return;
+                if (ballInHand && !isMoving) {
+                    updateBallInHandSpot(p);
+                } else if (!isMoving && !cueBall.pocketed && !isAimLocked) {
+                    aimAngle = Math.atan2(p.y - cueBall.y, p.x - cueBall.x);
+                }
+                return;
+            }
+
+            if (e.pointerId !== activePointerId) return;
+
+            if (pointerDownPos) {
+                pointerMovedDist = Math.hypot(p.x - pointerDownPos.x, p.y - pointerDownPos.y);
+            }
+
+            if (ballInHand && isDraggingCueBall && !isMoving) {
+                updateBallInHandSpot(p);
+                return;
+            }
+
+            if (isMoving || !cueBall || cueBall.pocketed) return;
+
+            if (isAiming && dragStart && isAimLocked) {
+                // Keep aimAngle locked while pulling back to charge power
+                aimAngle = lockedAimAngle;
+                const pullDx = dragStart.x - p.x;
+                const pullDy = dragStart.y - p.y;
+                const aimDirX = Math.cos(lockedAimAngle);
+                const aimDirY = Math.sin(lockedAimAngle);
+                const projectedPull = pullDx * aimDirX + pullDy * aimDirY;
+                shotPower = Math.max(0, Math.min(1, projectedPull / 200));
+                updatePowerUI(shotPower);
+            } else if (!isAimLocked) {
+                aimAngle = Math.atan2(p.y - cueBall.y, p.x - cueBall.x);
+            }
+        });
+
+        const handleCanvasPointerEnd = (e) => {
+            if (e.pointerId !== activePointerId) return;
+            const wasTouch = isTouchPointer;
+            const moved = pointerMovedDist;
+
+            activePointerId = null;
+            pointerDownPos = null;
+            pointerMovedDist = 0;
+
+            if (typeof canvas.releasePointerCapture === 'function') {
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+            }
+
+            if (ballInHand && isDraggingCueBall) {
+                isDraggingCueBall = false;
+                // Preserve instant drop on mouse click or short tap at a valid position
+                if (cueBallValidSpot && (!wasTouch || moved < 18)) {
                     cueBall.pocketed = false;
                     ballInHand = false;
                     showBanner('Cue ball placed. Aim and shoot!', false, 1800);
@@ -763,58 +927,11 @@
                 return;
             }
 
-            isAiming = true;
-            isAimLocked = true;
-            lockedAimAngle = aimAngle; // Strictly lock current aim angle
-            dragStart = p;
-            shotPower = 0;
-            updatePowerUI(0);
-            updateAimLockUI(true);
-        });
-
-        window.addEventListener('pointermove', (e) => {
-            if (gameOver || aiActive) return;
-            const p = getLogicalPointer(e);
-            pointerPos = p;
-
-            if (ballInHand && !isMoving) {
-                // Clamp preview position inside table
-                const maxX = isBreakShot ? LOGICAL_W * 0.27 : LOGICAL_W - CUSHION - BALL_R - 1;
-                const cx = Math.max(CUSHION + BALL_R + 1, Math.min(maxX, p.x));
-                const cy = Math.max(CUSHION + BALL_R + 1, Math.min(LOGICAL_H - CUSHION - BALL_R - 1, p.y));
-                if (isValidBallInHandPos(cx, cy)) {
-                    cueBall.x = cx;
-                    cueBall.y = cy;
-                }
-                return;
-            }
-
-            if (isAiming && dragStart && isAimLocked) {
-                // Keep aimAngle strictly locked to lockedAimAngle
-                aimAngle = lockedAimAngle;
-
-                // Project pull-back vector along the OPPOSITE of the locked aim direction
-                // Pulling backward increases power smoothly; moving sideways won't move aim
-                const pullDx = dragStart.x - p.x;
-                const pullDy = dragStart.y - p.y;
-                const aimDirX = Math.cos(lockedAimAngle);
-                const aimDirY = Math.sin(lockedAimAngle);
-                const projectedPull = pullDx * aimDirX + pullDy * aimDirY;
-
-                shotPower = Math.max(0, Math.min(1, projectedPull / 210));
-                updatePowerUI(shotPower);
-            } else if (!isMoving && !cueBall.pocketed && !isAimLocked) {
-                // Hover aim line only when aim is NOT locked
-                aimAngle = Math.atan2(p.y - cueBall.y, p.x - cueBall.x);
-            }
-        });
-
-        window.addEventListener('pointerup', () => {
             if (!isAiming) return;
+            isAiming = false;
+
             const finalAngle = isAimLocked ? lockedAimAngle : aimAngle;
             const finalPower = shotPower;
-
-            isAiming = false;
             isAimLocked = false;
             updateAimLockUI(false);
 
@@ -823,23 +940,59 @@
             }
             shotPower = 0;
             updatePowerUI(0);
+        };
+        canvas.addEventListener('pointerup', handleCanvasPointerEnd);
+        canvas.addEventListener('pointercancel', handleCanvasPointerEnd);
+
+        // Confirm Ball-in-Hand button
+        btnConfirmCueBall.addEventListener('click', () => {
+            if (!ballInHand || !cueBallValidSpot) return;
+            cueBall.pocketed = false;
+            ballInHand = false;
+            showBanner('Cue ball placed. Aim and shoot!', false, 1800);
+            updateUI();
         });
 
-        // Dedicated Power Slider (adjusts power strictly without moving aim)
+        // Dedicated Power Slider (Pointer capture for smooth mobile scrubbing)
+        let sliderPointerId = null;
+        function setPowerFromSliderClientX(clientX) {
+            if (gameOver || isMoving || aiActive || ballInHand) return;
+            const rect = document.getElementById('powerTrack').getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            shotPower = ratio;
+            isAimLocked = true;
+            lockedAimAngle = aimAngle;
+            updateAimLockUI(true);
+            updatePowerUI(shotPower);
+        }
+
+        powerSlider.addEventListener('pointerdown', (e) => {
+            if (gameOver || isMoving || aiActive || ballInHand) return;
+            sliderPointerId = e.pointerId;
+            powerSlider.setPointerCapture(e.pointerId);
+            setPowerFromSliderClientX(e.clientX);
+        });
+        powerSlider.addEventListener('pointermove', (e) => {
+            if (e.pointerId !== sliderPointerId) return;
+            setPowerFromSliderClientX(e.clientX);
+        });
+        const releaseSlider = (e) => {
+            if (e.pointerId !== sliderPointerId) return;
+            sliderPointerId = null;
+        };
+        powerSlider.addEventListener('pointerup', releaseSlider);
+        powerSlider.addEventListener('pointercancel', releaseSlider);
+
         powerSlider.addEventListener('input', (e) => {
             if (gameOver || isMoving || aiActive || ballInHand) {
                 e.target.value = 0;
                 return;
             }
-            if (!isAimLocked) {
-                isAimLocked = true;
-                lockedAimAngle = aimAngle;
-                updateAimLockUI(true);
-            }
-            const pct = Number(e.target.value);
-            shotPower = pct / 100;
+            shotPower = Number(e.target.value) / 100;
+            isAimLocked = true;
+            lockedAimAngle = aimAngle;
+            updateAimLockUI(true);
             updatePowerUI(shotPower, false);
-            btnShootSlider.classList.toggle('hidden', shotPower < 0.04);
         });
 
         btnShootSlider.addEventListener('click', () => {
@@ -848,10 +1001,41 @@
             const finalPower = shotPower;
             isAimLocked = false;
             updateAimLockUI(false);
-            btnShootSlider.classList.add('hidden');
             shotPower = 0;
             updatePowerUI(0);
             executeShot(finalAngle, finalPower, spin.x, spin.y);
+        });
+
+        btnCancelShot.addEventListener('click', () => {
+            isAiming = false;
+            isAimLocked = false;
+            dragStart = null;
+            shotPower = 0;
+            updateAimLockUI(false);
+            updatePowerUI(0);
+        });
+
+        // Fine Aim Nudges
+        function nudgeAim(deltaRad) {
+            if (gameOver || isMoving || aiActive || ballInHand) return;
+            aimAngle += deltaRad;
+            if (isAimLocked) lockedAimAngle = aimAngle;
+        }
+        document.getElementById('nudgeLeftFast').addEventListener('click', () => nudgeAim(-0.026));
+        document.getElementById('nudgeLeftFine').addEventListener('click', () => nudgeAim(-0.0052));
+        document.getElementById('nudgeRightFine').addEventListener('click', () => nudgeAim(0.0052));
+        document.getElementById('nudgeRightFast').addEventListener('click', () => nudgeAim(0.026));
+
+        // Quick Power Presets
+        document.querySelectorAll('.power-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (gameOver || isMoving || aiActive || ballInHand) return;
+                shotPower = Number(btn.dataset.power);
+                isAimLocked = true;
+                lockedAimAngle = aimAngle;
+                updateAimLockUI(true);
+                updatePowerUI(shotPower);
+            });
         });
 
         function updateAimLockUI(locked) {
@@ -862,16 +1046,14 @@
             const pct = Math.round(p * 100);
             powerFill.style.width = `${pct}%`;
             powerValue.textContent = `${pct}%`;
-            if (syncSlider && powerSlider) {
-                powerSlider.value = pct;
-            }
-            if (pct === 0 && btnShootSlider) {
-                btnShootSlider.classList.add('hidden');
-            }
+            if (syncSlider && powerSlider) powerSlider.value = pct;
+            const canShoot = !isMoving && !gameOver && !ballInHand && !aiActive && shotPower >= 0.04;
+            btnShootSlider.disabled = !canShoot;
+            btnCancelShot.disabled = !isAimLocked && shotPower === 0;
         }
 
         // ============================================================
-        // 8. PHYSICS ENGINE (2D Rigid Body, Spin, Friction & Collisions)
+        // 8. PHYSICS ENGINE
         // ============================================================
         function executeShot(angle, power, spinX, spinY) {
             if (!cueBall || cueBall.pocketed) return;
@@ -889,6 +1071,7 @@
             };
 
             isMoving = true;
+            updatePowerUI(0);
             SoundFX.cueStrike(power);
         }
 
@@ -905,14 +1088,12 @@
             const maxY = LOGICAL_H - CUSHION - BALL_R;
 
             for (let s = 0; s < subSteps; s++) {
-                // Move balls and check pocket captures
                 for (const b of balls) {
                     if (b.pocketed) continue;
 
                     b.x += b.vx * dt;
                     b.y += b.vy * dt;
 
-                    // Check pocket drops
                     let dropped = false;
                     for (const p of POCKETS) {
                         if (Math.hypot(b.x - p.x, b.y - p.y) < POCKET_R) {
@@ -922,18 +1103,14 @@
                             b.spinX = 0;
                             b.spinY = 0;
                             SoundFX.pocketDrop();
-                            if (b.id === 0) {
-                                turnState.cuePocketed = true;
-                            } else {
-                                turnState.pocketedIds.push(b.id);
-                            }
+                            if (b.id === 0) turnState.cuePocketed = true;
+                            else turnState.pocketedIds.push(b.id);
                             dropped = true;
                             break;
                         }
                     }
                     if (dropped) continue;
 
-                    // Cushion collisions with sidespin (english) effect
                     let hitRail = false;
                     if (b.x < minX) {
                         b.x = minX;
@@ -976,7 +1153,6 @@
                     }
                 }
 
-                // Ball-to-ball elastic collisions
                 for (let i = 0; i < balls.length; i++) {
                     const a = balls[i];
                     if (a.pocketed) continue;
@@ -993,14 +1169,12 @@
                             const nx = dx / dist;
                             const ny = dy / dist;
 
-                            // Separate overlapping balls
                             const overlap = minDist - dist;
                             a.x -= nx * overlap * 0.5;
                             a.y -= ny * overlap * 0.5;
                             b.x += nx * overlap * 0.5;
                             b.y += ny * overlap * 0.5;
 
-                            // Relative velocity along normal
                             const rvx = b.vx - a.vx;
                             const rvy = b.vy - a.vy;
                             const velAlongNormal = rvx * nx + rvy * ny;
@@ -1012,7 +1186,6 @@
                                 b.vx += impulse * nx;
                                 b.vy += impulse * ny;
 
-                                // Apply top/backspin (follow/draw) when cue ball hits another ball
                                 if (a.id === 0 && Math.abs(a.spinY) > 0.05) {
                                     a.vx -= nx * a.spinY * 0.45;
                                     a.vy -= ny * a.spinY * 0.45;
@@ -1023,7 +1196,6 @@
                                     b.spinY *= 0.25;
                                 }
 
-                                // Track first object ball hit by cue ball
                                 if (turnState.firstHitId === null) {
                                     if (a.id === 0) turnState.firstHitId = b.id;
                                     else if (b.id === 0) turnState.firstHitId = a.id;
@@ -1036,7 +1208,6 @@
                 }
             }
 
-            // Apply rolling friction once per frame
             for (const b of balls) {
                 if (b.pocketed) continue;
                 b.vx *= FRICTION;
@@ -1044,8 +1215,7 @@
                 b.spinX *= 0.96;
                 b.spinY *= 0.96;
 
-                const speed = Math.hypot(b.vx, b.vy);
-                if (speed < STOP_SPEED) {
+                if (Math.hypot(b.vx, b.vy) < STOP_SPEED) {
                     b.vx = 0;
                     b.vy = 0;
                 } else {
@@ -1073,16 +1243,11 @@
             const pocketedSolids = turnState.pocketedIds.filter(id => id >= 1 && id <= 7);
             const pocketedStripes = turnState.pocketedIds.filter(id => id >= 9 && id <= 15);
 
-            // 1. Check 8-ball pocketed (Win or Loss)
             if (pocketed8) {
                 const playerClearedGroup = pGroup && getRemainingCount(pGroup) === 0;
                 if (isBreakShot) {
-                    // Respot 8-ball or treat as loss on scratch
-                    if (turnState.cuePocketed) {
-                        endGame(opp, `Player ${currentPlayer} scratched while pocketing the 8-ball!`);
-                    } else {
-                        endGame(currentPlayer, `Player ${currentPlayer} pocketed the 8-ball on the break!`);
-                    }
+                    if (turnState.cuePocketed) endGame(opp, `Player ${currentPlayer} scratched while pocketing the 8-ball!`);
+                    else endGame(currentPlayer, `Player ${currentPlayer} pocketed the 8-ball on the break!`);
                 } else if (playerClearedGroup && !turnState.cuePocketed) {
                     endGame(currentPlayer, `Player ${currentPlayer} legally pocketed the 8-ball!`);
                 } else {
@@ -1091,7 +1256,6 @@
                 return;
             }
 
-            // 2. Detect Fouls
             let foulMsg = null;
             if (turnState.cuePocketed) {
                 foulMsg = 'Scratch! Cue ball pocketed.';
@@ -1101,11 +1265,8 @@
                 const firstHitGroup = getBallGroup(turnState.firstHitId);
                 if (pGroup) {
                     const remainingOwn = getRemainingCount(pGroup);
-                    if (remainingOwn > 0 && firstHitGroup !== pGroup) {
-                        foulMsg = `Foul! Must hit a ${pGroup} ball first.`;
-                    } else if (remainingOwn === 0 && firstHitGroup !== 'eight') {
-                        foulMsg = 'Foul! Must hit the 8-ball first.';
-                    }
+                    if (remainingOwn > 0 && firstHitGroup !== pGroup) foulMsg = `Foul! Must hit a ${pGroup} ball first.`;
+                    else if (remainingOwn === 0 && firstHitGroup !== 'eight') foulMsg = 'Foul! Must hit the 8-ball first.';
                 } else if (!isBreakShot && firstHitGroup === 'eight') {
                     foulMsg = 'Foul! Cannot hit the 8-ball first on open table.';
                 }
@@ -1115,7 +1276,6 @@
                 foulMsg = 'Foul! No rail contact after impact.';
             }
 
-            // 3. Assign Groups if table is open
             if (!pGroup && !isBreakShot && !foulMsg) {
                 if (pocketedSolids.length > 0 && pocketedStripes.length === 0) {
                     playerGroups[currentPlayer] = 'solid';
@@ -1131,33 +1291,27 @@
             const wasBreak = isBreakShot;
             isBreakShot = false;
 
-            // 4. Handle Turn Continuation or Switch
             if (foulMsg) {
                 SoundFX.foulBuzzer();
                 currentPlayer = opp;
                 ballInHand = true;
                 cueBall.pocketed = false;
-                // Place cue ball in safe default spot
                 cueBall.x = LOGICAL_W * 0.25;
                 cueBall.y = LOGICAL_H / 2;
+                cueBallValidSpot = isValidBallInHandPos(cueBall.x, cueBall.y);
                 showBanner(`${foulMsg} Ball in Hand for ${getPlayerName(currentPlayer)}!`, true, 3200);
             } else {
                 const keptTurn = (() => {
                     if (wasBreak) return turnState.pocketedIds.length > 0;
                     const ownGroup = playerGroups[currentPlayer];
                     if (!ownGroup) return turnState.pocketedIds.length > 0;
-                    if (ownGroup === 'solid') return pocketedSolids.length > 0;
-                    return pocketedStripes.length > 0;
+                    return ownGroup === 'solid' ? pocketedSolids.length > 0 : pocketedStripes.length > 0;
                 })();
-
-                if (!keptTurn) {
-                    currentPlayer = opp;
-                }
+                if (!keptTurn) currentPlayer = opp;
             }
 
             updateUI();
 
-            // Trigger AI turn if active
             if (gameMode === 'ai' && currentPlayer === 2 && !gameOver) {
                 triggerAITurn();
             }
@@ -1172,8 +1326,7 @@
         }
 
         function getPlayerName(p) {
-            if (p === 2 && gameMode === 'ai') return 'AI Bot';
-            return `Player ${p}`;
+            return (p === 2 && gameMode === 'ai') ? 'AI Bot' : `Player ${p}`;
         }
 
         // ============================================================
@@ -1187,7 +1340,6 @@
             setTimeout(() => {
                 if (gameOver) return;
 
-                // Place cue ball if AI has ball-in-hand
                 if (ballInHand) {
                     ballInHand = false;
                     cueBall.pocketed = false;
@@ -1202,7 +1354,6 @@
                     }
                 }
 
-                // Determine valid target balls
                 const aiGroup = playerGroups[2];
                 let targets = balls.filter(b => !b.pocketed && b.id !== 0);
                 if (aiGroup) {
@@ -1212,7 +1363,6 @@
                     targets = targets.filter(b => b.id !== 8);
                 }
 
-                // Evaluate best ghost-ball shot toward a pocket
                 let bestShot = null;
                 let bestScore = -Infinity;
 
@@ -1224,7 +1374,6 @@
                         const nx = dx / distToPocket;
                         const ny = dy / distToPocket;
 
-                        // Ghost ball position behind target
                         const gx = t.x - nx * BALL_R * 2;
                         const gy = t.y - ny * BALL_R * 2;
 
@@ -1233,7 +1382,6 @@
                         const distToGhost = Math.hypot(aimDx, aimDy);
                         const angle = Math.atan2(aimDy, aimDx);
 
-                        // Alignment dot product (straighter shots score higher)
                         const dot = (aimDx / distToGhost) * nx + (aimDy / distToGhost) * ny;
                         if (dot < 0.25) continue;
 
@@ -1247,16 +1395,11 @@
 
                 if (!bestShot && targets.length > 0) {
                     const t = targets[0];
-                    bestShot = {
-                        angle: Math.atan2(t.y - cueBall.y, t.x - cueBall.x),
-                        power: 0.65
-                    };
+                    bestShot = { angle: Math.atan2(t.y - cueBall.y, t.x - cueBall.x), power: 0.65 };
                 }
 
                 if (bestShot) {
-                    // Add slight human-like imperfection
-                    const jitter = (Math.random() - 0.5) * 0.025;
-                    aimAngle = bestShot.angle + jitter;
+                    aimAngle = bestShot.angle + (Math.random() - 0.5) * 0.025;
                     executeShot(aimAngle, bestShot.power, 0, 0);
                 }
 
@@ -1268,14 +1411,12 @@
         // ============================================================
         // 11. PREDICTIVE GHOST-BALL RAYCASTING
         // ============================================================
-        function computeAimPrediction() {
-            const dx = Math.cos(aimAngle);
-            const dy = Math.sin(aimAngle);
-
+        function computeAimPrediction(angle) {
+            const dx = Math.cos(angle);
+            const dy = Math.sin(angle);
             let bestT = 2000;
             let hitBall = null;
 
-            // Ray-circle intersection for all active balls
             for (const b of balls) {
                 if (b.id === 0 || b.pocketed) continue;
                 const fx = cueBall.x - b.x;
@@ -1293,7 +1434,6 @@
                 }
             }
 
-            // Clamp to table cushions
             const left = CUSHION + BALL_R;
             const right = LOGICAL_W - CUSHION - BALL_R;
             const top = CUSHION + BALL_R;
@@ -1303,17 +1443,13 @@
             if (dy > 0) bestT = Math.min(bestT, (bottom - cueBall.y) / dy);
             if (dy < 0) bestT = Math.min(bestT, (top - cueBall.y) / dy);
 
-            const gx = cueBall.x + dx * bestT;
-            const gy = cueBall.y + dy * bestT;
-
-            return { gx, gy, hitBall };
+            return { gx: cueBall.x + dx * bestT, gy: cueBall.y + dy * bestT, hitBall };
         }
 
         // ============================================================
         // 12. RENDERING ENGINE
         // ============================================================
         function drawTable() {
-            // Emerald felt gradient
             const feltGrad = ctx.createRadialGradient(
                 LOGICAL_W / 2, LOGICAL_H / 2, 80,
                 LOGICAL_W / 2, LOGICAL_H / 2, LOGICAL_W * 0.6
@@ -1323,19 +1459,16 @@
             ctx.fillStyle = feltGrad;
             ctx.fillRect(CUSHION, CUSHION, LOGICAL_W - CUSHION * 2, LOGICAL_H - CUSHION * 2);
 
-            // Cushion rails outer border
             ctx.fillStyle = '#042a1d';
             ctx.fillRect(0, 0, LOGICAL_W, CUSHION);
             ctx.fillRect(0, LOGICAL_H - CUSHION, LOGICAL_W, CUSHION);
             ctx.fillRect(0, 0, CUSHION, LOGICAL_H);
             ctx.fillRect(LOGICAL_W - CUSHION, 0, CUSHION, LOGICAL_H);
 
-            // Inner cushion edge highlight
             ctx.strokeStyle = 'rgba(255,255,255,0.08)';
             ctx.lineWidth = 2;
             ctx.strokeRect(CUSHION, CUSHION, LOGICAL_W - CUSHION * 2, LOGICAL_H - CUSHION * 2);
 
-            // Head string line (break line)
             ctx.save();
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
             ctx.setLineDash([6, 6]);
@@ -1346,13 +1479,11 @@
             ctx.stroke();
             ctx.restore();
 
-            // Foot spot dot
             ctx.fillStyle = 'rgba(255,255,255,0.22)';
             ctx.beginPath();
             ctx.arc(LOGICAL_W * 0.72, LOGICAL_H / 2, 3.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // Pockets
             for (const p of POCKETS) {
                 const pGrad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, POCKET_R + 4);
                 pGrad.addColorStop(0, '#000000');
@@ -1364,10 +1495,8 @@
                 ctx.fill();
             }
 
-            // Rail diamonds (sights)
             ctx.fillStyle = 'rgba(243, 229, 171, 0.55)';
-            const sightsX = [0.125, 0.25, 0.375, 0.625, 0.75, 0.875];
-            for (const sx of sightsX) {
+            for (const sx of [0.125, 0.25, 0.375, 0.625, 0.75, 0.875]) {
                 const x = LOGICAL_W * sx;
                 ctx.beginPath();
                 ctx.arc(x, CUSHION / 2, 2.5, 0, Math.PI * 2);
@@ -1380,18 +1509,15 @@
             if (b.pocketed) return;
             ctx.save();
 
-            // Shadow
             ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
             ctx.beginPath();
             ctx.ellipse(b.x + 3, b.y + 4, BALL_R, BALL_R * 0.9, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Clip circle for ball surface
             ctx.beginPath();
             ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
             ctx.clip();
 
-            // Base color
             if (b.group === 'stripe') {
                 ctx.fillStyle = '#f8fafc';
                 ctx.fillRect(b.x - BALL_R, b.y - BALL_R, BALL_R * 2, BALL_R * 2);
@@ -1402,7 +1528,6 @@
                 ctx.fillRect(b.x - BALL_R, b.y - BALL_R, BALL_R * 2, BALL_R * 2);
             }
 
-            // Number circle
             if (b.id > 0) {
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
@@ -1416,7 +1541,6 @@
                 ctx.fillText(String(b.id), b.x, b.y + 0.5);
             }
 
-            // 3D specular gloss highlight
             const gloss = ctx.createRadialGradient(
                 b.x - BALL_R * 0.35, b.y - BALL_R * 0.35, 1,
                 b.x, b.y, BALL_R
@@ -1435,43 +1559,45 @@
             if (isMoving || gameOver || ballInHand || aiActive || cueBall.pocketed) return;
 
             const activeAngle = isAimLocked ? lockedAimAngle : aimAngle;
-            const prevAngle = aimAngle;
-            aimAngle = activeAngle;
-            const { gx, gy, hitBall } = computeAimPrediction();
-            aimAngle = prevAngle;
+            const { gx, gy, hitBall } = computeAimPrediction(activeAngle);
 
-            // Aim line from cue ball to ghost ball
             ctx.save();
-            ctx.strokeStyle = isAimLocked ? 'rgba(251, 191, 36, 0.85)' : 'rgba(255, 255, 255, 0.55)';
-            ctx.lineWidth = isAimLocked ? 2.2 : 1.6;
+            ctx.strokeStyle = isAimLocked ? 'rgba(251, 191, 36, 0.9)' : 'rgba(255, 255, 255, 0.6)';
+            ctx.lineWidth = isAimLocked ? 2.4 : 1.7;
             ctx.setLineDash([6, 6]);
             ctx.beginPath();
             ctx.moveTo(cueBall.x, cueBall.y);
             ctx.lineTo(gx, gy);
             ctx.stroke();
 
-            // Ghost ball circle
             ctx.setLineDash([]);
-            ctx.strokeStyle = isAimLocked ? 'rgba(251, 191, 36, 0.9)' : 'rgba(255, 255, 255, 0.7)';
-            ctx.lineWidth = isAimLocked ? 2 : 1.5;
+            ctx.strokeStyle = isAimLocked ? 'rgba(251, 191, 36, 0.95)' : 'rgba(255, 255, 255, 0.72)';
+            ctx.lineWidth = isAimLocked ? 2.2 : 1.5;
             ctx.beginPath();
             ctx.arc(gx, gy, BALL_R, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Target ball deflection vector
             if (hitBall) {
                 const dx = hitBall.x - gx;
                 const dy = hitBall.y - gy;
                 const len = Math.hypot(dx, dy) || 1;
-                ctx.strokeStyle = isAimLocked ? 'rgba(250, 204, 21, 1)' : 'rgba(250, 204, 21, 0.85)';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.95)';
+                ctx.lineWidth = 2.2;
                 ctx.beginPath();
                 ctx.moveTo(hitBall.x, hitBall.y);
-                ctx.lineTo(hitBall.x + (dx / len) * 65, hitBall.y + (dy / len) * 65);
+                ctx.lineTo(hitBall.x + (dx / len) * 70, hitBall.y + (dy / len) * 70);
                 ctx.stroke();
             }
 
-            // Cue Stick
+            // Touch reticle when dragging on mobile/touch
+            if (isTouchPointer && activePointerId !== null) {
+                ctx.strokeStyle = 'rgba(243, 229, 171, 0.55)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(pointerPos.x, pointerPos.y, 18, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
             const pullBack = 18 + shotPower * 95;
             const cueLen = 280;
             const dirX = Math.cos(activeAngle);
@@ -1481,7 +1607,6 @@
             const buttX = tipX - dirX * cueLen;
             const buttY = tipY - dirY * cueLen;
 
-            // Stick shadow
             ctx.strokeStyle = 'rgba(0,0,0,0.45)';
             ctx.lineWidth = 8;
             ctx.lineCap = 'round';
@@ -1490,10 +1615,9 @@
             ctx.lineTo(buttX + 4, buttY + 6);
             ctx.stroke();
 
-            // Main wooden shaft
             const cueGrad = ctx.createLinearGradient(tipX, tipY, buttX, buttY);
             cueGrad.addColorStop(0, '#f3e5ab');
-            cueGrad.addColorStop(0.03, '#3b82f6'); // Blue chalk tip
+            cueGrad.addColorStop(0.03, '#3b82f6');
             cueGrad.addColorStop(0.05, '#fef3c7');
             cueGrad.addColorStop(0.45, '#d97706');
             cueGrad.addColorStop(0.55, '#451a03');
@@ -1512,26 +1636,22 @@
         function drawBallInHandOverlay() {
             if (!ballInHand || isMoving || aiActive) return;
             ctx.save();
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.9)';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = cueBallValidSpot ? 'rgba(52, 211, 153, 0.95)' : 'rgba(248, 113, 113, 0.95)';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([5, 4]);
             ctx.beginPath();
-            ctx.arc(cueBall.x, cueBall.y, BALL_R + 7, 0, Math.PI * 2);
+            ctx.arc(cueBall.x, cueBall.y, BALL_R + 8, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
         }
 
         function render() {
             ctx.save();
-            const scaleX = canvas.width / LOGICAL_W;
-            const scaleY = canvas.height / LOGICAL_H;
-            ctx.scale(scaleX, scaleY);
-
+            ctx.scale(canvas.width / LOGICAL_W, canvas.height / LOGICAL_H);
             drawTable();
             for (const b of balls) drawBall(b);
             drawBallInHandOverlay();
             drawAimAndCue();
-
             ctx.restore();
         }
 
@@ -1551,7 +1671,7 @@
             }
             const pocketed = balls.filter(b => b.pocketed && b.group === group);
             if (pocketed.length === 0) {
-                container.innerHTML = `<span class="text-[10px] text-stone-500 italic">0 / 7 pocketed</span>`;
+                container.innerHTML = '<span class="text-[10px] text-stone-500 italic">0 / 7 pocketed</span>';
                 return;
             }
             container.innerHTML = pocketed.map(b => {
@@ -1575,37 +1695,71 @@
             renderMiniRack(p1RackEl, playerGroups[1]);
             renderMiniRack(p2RackEl, playerGroups[2]);
 
+            ballInHandBar.classList.toggle('hidden', !ballInHand || isMoving || aiActive || gameOver);
+            if (ballInHand) {
+                cueBallValidSpot = isValidBallInHandPos(cueBall.x, cueBall.y);
+                btnConfirmCueBall.disabled = !cueBallValidSpot;
+            }
+
             if (gameOver) {
                 phaseBadge.textContent = 'Match Complete';
+                phaseBadgeMobile.textContent = 'Complete';
                 phaseBadge.className = 'text-xs font-bold text-amber-300 mt-0.5';
             } else if (ballInHand) {
                 phaseBadge.textContent = 'Ball in Hand';
+                phaseBadgeMobile.textContent = 'Ball in Hand';
                 phaseBadge.className = 'text-xs font-bold text-red-400 mt-0.5';
-                hintText.textContent = 'Move pointer to place the cue ball, then click/tap to drop.';
+                hintText.textContent = 'Drag cue ball to a valid spot, then tap "Place Cue Ball".';
             } else if (isBreakShot) {
                 phaseBadge.textContent = 'Break Shot';
+                phaseBadgeMobile.textContent = 'Break';
                 phaseBadge.className = 'text-xs font-bold text-emerald-400 mt-0.5';
-                hintText.textContent = 'Drag backwards to pull cue power, then release to break!';
+                hintText.textContent = touchAimMode === 'free'
+                    ? 'Drag to aim, set Power (or preset), then tap Shoot.'
+                    : 'Press & pull back from cue ball to lock aim & charge power.';
             } else {
                 phaseBadge.textContent = `${getPlayerName(currentPlayer)}'s Turn`;
+                phaseBadgeMobile.textContent = `P${currentPlayer} Turn`;
                 phaseBadge.className = 'text-xs font-bold text-emerald-400 mt-0.5';
-                hintText.textContent = 'Drag backwards to aim & pull back power. Release to shoot.';
+                hintText.textContent = touchAimMode === 'free'
+                    ? 'Drag to aim, use fine nudges, set Power, then tap Shoot.'
+                    : 'Press & pull back to lock aim & power; release to shoot.';
             }
+
+            updatePowerUI(shotPower, false);
         }
 
-        // Control button listeners
+        // Mode & Control listeners
         document.getElementById('modePvp').addEventListener('click', (e) => {
             gameMode = 'pvp';
-            e.target.className = 'px-3 py-1.5 rounded-md bg-amber-500 text-stone-950 transition';
-            document.getElementById('modeAi').className = 'px-3 py-1.5 rounded-md text-amber-200/80 hover:text-amber-100 transition';
-            resetGame();
+            e.target.className = 'px-2.5 sm:px-3 py-1.5 rounded-md bg-amber-500 text-stone-950 transition';
+            document.getElementById('modeAi').className = 'px-2.5 sm:px-3 py-1.5 rounded-md text-amber-200/80 hover:text-amber-100 transition';
+            if (typeof resetGame === 'function') resetGame();
         });
 
         document.getElementById('modeAi').addEventListener('click', (e) => {
             gameMode = 'ai';
-            e.target.className = 'px-3 py-1.5 rounded-md bg-amber-500 text-stone-950 transition';
-            document.getElementById('modePvp').className = 'px-3 py-1.5 rounded-md text-amber-200/80 hover:text-amber-100 transition';
-            resetGame();
+            e.target.className = 'px-2.5 sm:px-3 py-1.5 rounded-md bg-amber-500 text-stone-950 transition';
+            document.getElementById('modePvp').className = 'px-2.5 sm:px-3 py-1.5 rounded-md text-amber-200/80 hover:text-amber-100 transition';
+            if (typeof resetGame === 'function') resetGame();
+        });
+
+        // Keep Touch Mode buttons working as quick workflow hints without disabling mouse drag-pull
+        document.getElementById('aimModeFree').addEventListener('click', (e) => {
+            touchAimMode = 'free';
+            isAimLocked = false;
+            updateAimLockUI(false);
+            e.target.className = 'px-2.5 py-1 rounded-md bg-amber-500 text-stone-950 transition';
+            document.getElementById('aimModePull').className = 'px-2.5 py-1 rounded-md text-amber-200/80 hover:text-amber-100 transition';
+            showBanner('Hover/drag to aim; use Power slider or pull back to shoot.', false, 2200);
+        });
+
+        document.getElementById('aimModePull').addEventListener('click', (e) => {
+            touchAimMode = 'pull';
+            e.target.className = 'px-2.5 py-1 rounded-md bg-amber-500 text-stone-950 transition';
+            document.getElementById('aimModeFree').className = 'px-2.5 py-1 rounded-md text-amber-200/80 hover:text-amber-100 transition';
+            showBanner('Press & pull back on table to lock aim & charge power; release to shoot.', false, 2200);
+            updateUI();
         });
 
         document.getElementById('btnSound').addEventListener('click', () => {
