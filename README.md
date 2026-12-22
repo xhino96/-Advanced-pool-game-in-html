@@ -1,2 +1,2 @@
-# -Advanced-pool-game-in-html
+# index.html
 Advanced pool game
