@@ -1,8 +1,13 @@
 # advanced pool game.html
 Advanced pool game
 
+
 VS player and vs AI
-Missions, carier mode, coins , box system, avatars and many things!
+
+Now also available for android!
+
+Missions, carrier mode, coins , box system, avatars and many things!
+
 enjoy
 
 
