@@ -2924,7 +2924,7 @@ function paintTable(c,id=save.table,flat=false){
       /* a side pocket has no front wall: the mouth is widest at the cushion nose and narrows going in */
       const d=i===1?1:-1,nose=i===1?0:H;
       c.save();c.translate(x,nose);c.scale(1,d);
-      const hole=()=>{c.beginPath();c.moveTo(-30,0);c.lineTo(-20,-19);c.arc(0,-19,20,Math.PI,0);c.lineTo(30,0);c.quadraticCurveTo(0,11,-30,0);c.closePath();};
+      const hole=()=>{c.beginPath();c.moveTo(-43,0);c.lineTo(-20,-19);c.arc(0,-19,20,Math.PI,0);c.lineTo(43,0);c.quadraticCurveTo(0,10,-43,0);c.closePath();};
       hole();c.fillStyle=lin(0,-39,0,6,'#000','#000','#0c070b','#0c070b00');c.fill();
       hole();c.save();c.clip();c.strokeStyle='#ffffff12';c.lineWidth=1;
       for(let k=-70;k<70;k+=7){c.beginPath();c.moveTo(k,-40);c.lineTo(k+40,0);c.moveTo(k,0);c.lineTo(k+40,-40);c.stroke();}
@@ -2938,7 +2938,7 @@ function paintTable(c,id=save.table,flat=false){
       const sx=i===0||i===3?1:-1,sy=i<3?1:-1;
       c.save();c.translate(sx>0?0:W,sy>0?0:H);c.scale(sx,sy);
       const back=()=>c.bezierCurveTo(-13,-40,-40,-13,-17,8);
-      const hole=()=>{c.beginPath();c.moveTo(27,-1);c.lineTo(8,-18);back();c.lineTo(-1,27);c.quadraticCurveTo(9,9,27,-1);c.closePath();};
+      const hole=()=>{c.beginPath();c.moveTo(40,0);c.lineTo(9,-18);back();c.lineTo(0,40);c.quadraticCurveTo(5,5,40,0);c.closePath();};
       hole();c.fillStyle=lin(-20,-20,17,17,'#000','#000','#000','#0c070b00');c.fill();
       c.save();hole();c.clip();c.strokeStyle='#ffffff12';c.lineWidth=1;
       for(let k=-70;k<70;k+=7){c.beginPath();c.moveTo(k,-45);c.lineTo(k+70,25);c.moveTo(k,25);c.lineTo(k+70,-45);c.stroke();}
@@ -2955,14 +2955,18 @@ function paintTable(c,id=save.table,flat=false){
     c.fillStyle=rad(x,y,0,r,'#000','#0009','#0000');c.fillRect(x-r,y-r,2*r,2*r);c.restore();
   });
   /* cushions: a raised top face plus the sloping nose */
-  const cush=(pts,g)=>{c.save();c.shadowColor=flat?'#0000':'#000a';c.shadowBlur=flat?0:7;c.shadowOffsetY=3;poly(pts,g);c.restore();poly(pts,g);c.save();c.fillStyle=felt;c.fill();c.restore();};
-  const top=(a,b,l,r)=>cush([[a-l,-18],[b+r,-18],[b,0],[a,0]],lin(0,-18,0,0,k2,k1,k1,f2,k2));
-  const bot=(a,b,l,r)=>cush([[a-l,518],[b+r,518],[b,500],[a,500]],lin(0,518,0,500,k2,k2,k1,f2,k2));
+  /* the tips beside each pocket (the two corners on the nose) are rounded off, as on a real table */
+  const jaws=(pts,soft,g)=>{c.beginPath();c.moveTo(...pts[0]);
+    for(let i=1;i<pts.length;i++){if(soft.includes(i)) c.arcTo(...pts[i],...pts[(i+1)%pts.length],24);else c.lineTo(...pts[i]);}
+    c.closePath();c.fillStyle=g;c.fill();};
+  const cush=(pts,soft,g)=>{c.save();c.shadowColor=flat?'#0000':'#000a';c.shadowBlur=flat?0:7;c.shadowOffsetY=3;jaws(pts,soft,g);c.restore();jaws(pts,soft,g);c.save();c.fillStyle=felt;c.fill();c.restore();};
+  const top=(a,b,l,r)=>cush([[a-l,-18],[b+r,-18],[b,0],[a,0]],[2,3],lin(0,-18,0,0,k2,k1,k1,f2,k2));
+  const bot=(a,b,l,r)=>cush([[a-l,518],[b+r,518],[b,500],[a,500]],[2,3],lin(0,518,0,500,k2,k2,k1,f2,k2));
   top(25,471,14,8);top(529,975,8,14);bot(25,471,14,8);bot(529,975,8,14);
-  cush([[-18,11],[0,25],[0,475],[-18,489]],lin(-18,0,0,0,k2,k1,k1,f2,k2));
-  cush([[1018,11],[1000,25],[1000,475],[1018,489]],lin(1018,0,1000,0,k2,k2,k1,f2,k2));
+  cush([[-18,11],[0,25],[0,475],[-18,489]],[1,2],lin(-18,0,0,0,k2,k1,k1,f2,k2));
+  cush([[1018,11],[1000,25],[1000,475],[1018,489]],[1,2],lin(1018,0,1000,0,k2,k2,k1,f2,k2));
   c.strokeStyle='#ffffff77';c.lineWidth=1.3;
-  for(const [x1,y1,x2,y2] of [[26,-4,472,-4],[528,-4,974,-4],[26,504,472,504],[528,504,974,504],[-4,26,-4,474],[1004,26,1004,474]]){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
+  for(const [x1,y1,x2,y2] of [[36,-4,462,-4],[538,-4,964,-4],[36,504,462,504],[538,504,964,504],[-4,36,-4,464],[1004,36,1004,464]]){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}
   /* pearl diamonds set into the rails */
   const gem=(x,y)=>{c.save();c.translate(x,y);poly([[0,-5],[6,1],[0,7],[-6,1]],'#0008');poly([[0,-6],[6,0],[0,6],[-6,0]],'#e6dcc4');poly([[0,-6],[6,0],[0,0]],'#fff');poly([[0,6],[-6,0],[0,0]],'#9c8d70');c.restore();};
   for(const x of [125,250,375,625,750,875]){gem(x,-34);gem(x,534);}
