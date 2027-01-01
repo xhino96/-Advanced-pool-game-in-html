@@ -1,6 +1,6 @@
 ▶ Play online
 
-https://xhino96.github.io/-Advanced-pool-game-in-html/
+https://xhino96.github.io/Corner-Pocket-Club/
 
 Corner Pocket Club is pool in your browser or on Android. It plays best with your phone turned sideways.
 
