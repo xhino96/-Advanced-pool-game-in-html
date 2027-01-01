@@ -2,7 +2,7 @@
   "name": "Corner Pocket Club",
   "short_name": "Corner Pocket",
   "id": "/Corner-Pocket-Club/",
-  "start_url": "/Corner-Pocket-Club/index.html",
+  "start_url": "/Corner-Pocket-Club/play.html",
   "scope": "/Corner-Pocket-Club/",
   "display": "standalone",
   "background_color": "#160c1f",
