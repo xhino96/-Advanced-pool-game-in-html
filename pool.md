@@ -1,5 +1,5 @@
 ## ▶ Play online
-**https://xhino96.github.io/-Advanced-pool-game-in-html/play.html**
+**https://xhino96.github.io/Corner-Pocket-Club/play.html**
 
 Corner Pocket Club is pool in your browser or on Android. It plays best with your phone turned sideways.
 
@@ -14,7 +14,7 @@ Corner Pocket Club is pool in your browser or on Android. It plays best with you
 - More fixes and surprises
 
 ### New on the web
-- A new [home page](https://xhino96.github.io/-Advanced-pool-game-in-html/) with screenshots and an Android download button
+- A new [home page](https://xhino96.github.io/Corner-Pocket-Club/) with screenshots and an Android download button
 - New app icons for your home screen
 
 Enjoy!
